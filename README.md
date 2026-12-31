@@ -1,4 +1,4 @@
-Enterprise-Network-Model
+
 My attempt at applying all my networking knowledge to a capstone-type project. I will be trying to implement things I am both very confident in configuring and others I never have before and try to push Cisco Packet Tracer to its limit as I model a WAN enterprise network. 
 
 The networks I plan on implementing are as follows:
