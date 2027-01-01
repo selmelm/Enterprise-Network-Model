@@ -1,0 +1,20 @@
+Issue&Solution #1 - P01 needs to be the same:
+%EC-5-CANNOT_BUNDLE2 was an error that I would get when initially configuring my etherchannel on my Distribution Layer MLSs. It just tells me that my two
+interfaces cannot form an etherchannel, so I had to look into potential solutions as to why. For me, it was because I had not configured the channel-group interface
+(P01 in this case) to trunk within the same native VLAN (VLAN 55). After doing this, the error went away.
+
+Issue&Solution #2 - No VLANs = No STP:
+Due to both Buildings' configurations being very similar, I had been copy-pasting my configs from Building 1's devices to Building 2's. The main issue I ran into
+revolved around the configurations that the devices provided me not including the VLAN configurations I put on them, so I had to manually configure them. I forgot to
+put them on DIST-2-1 and DIST-2-2, which led to STP practically not functioning - as all layer 2 links between DIST-2-1, DIST-2-2, AD-SWITCH and HR-SWITCH were green 
+(which seems like it could have been broadcast hell on a proper network). I thankfully was able to figure out I missed the VLANs on my MLSs, put them on, and STP
+had kicked in once again.
+
+Issue&Solution #3 - DHCP Option 82:
+At some point, I had configured everything on Building 1 perfectly - DHCP, VLANs, Port-security, all of it. And yet, my clients weren't receiving any DHCP responses.
+I thought I must have missed a configuration, but I didn't. So, I did some digging online and found out about the potential for DHCP Option 82 to interfere with my
+clients' DHCP requests. It is apparently a field my access-layer switches adds to my clients' DHCP requests after I enabled DHCP snooping that specified what devices
+the client was connected to. Despite DHCP snooping trusted being configured on all my trunk ports, somewhere inbetween my access-layer switches communication with
+my distribution-layer switches, this option would cause one of those devices to receive information they weren't expecting, or always drop if they see
+(such as when the option shows the device's IP address is 0.0.0.0, which is assumed to be an error or security risk). I configured my access switches to not add
+DHCP option 82, and my problem was solved - my clients started receiving their DHCP IP addresses.
